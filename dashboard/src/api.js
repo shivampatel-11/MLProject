@@ -1,6 +1,5 @@
 // src/api.js  — all backend calls go through here
-const BASE = '/api'
-
+const BASE = 'https://mlproject-vzn4.onrender.com/api'
 async function req(path, opts = {}) {
   const res = await fetch(BASE + path, opts)
   if (!res.ok) throw new Error(`API ${path} → ${res.status}`)
