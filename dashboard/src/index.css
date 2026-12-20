@@ -136,3 +136,145 @@ select.input-field option { background: #141B2D; }
   border-radius: 6px;
 }
 @keyframes shimmer { to { background-position: -200% 0; } }
+
+/* ── Responsive grid helpers ─────────────────────────────── */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+.grid-insight {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+
+/* Tablet ≤ 1024px */
+@media (max-width: 1024px) {
+  .grid-insight {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tablet ≤ 768px — stack all 2-col grids */
+@media (max-width: 768px) {
+  .grid-2, .grid-3 {
+    grid-template-columns: 1fr;
+  }
+  .grid-insight {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile ≤ 480px */
+@media (max-width: 480px) {
+  .grid-2, .grid-3, .grid-insight {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+/* ── Mobile nav overlay ──────────────────────────────────── */
+.mobile-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 40;
+}
+.mobile-overlay.open { display: block; }
+
+/* ── Hamburger button ────────────────────────────────────── */
+.hamburger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px; height: 40px;
+  border-radius: 8px;
+  background: #141B2D;
+  border: 1px solid #1e2d4a;
+  cursor: pointer;
+  color: #94A3B8;
+  position: fixed;
+  top: 16px; left: 16px;
+  z-index: 60;
+}
+
+/* ── Topbar (mobile only) ────────────────────────────────── */
+.mobile-topbar {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 56px;
+  background: #0d1424;
+  border-bottom: 1px solid #1e2d4a;
+  align-items: center;
+  padding: 0 16px;
+  z-index: 50;
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .hamburger      { display: flex; }
+  .mobile-topbar  { display: flex; }
+}
+
+/* ── Sidebar responsive ──────────────────────────────────── */
+.sidebar-desktop {
+  /* shown on desktop */
+}
+@media (max-width: 768px) {
+  .sidebar-desktop {
+    position: fixed !important;
+    top: 0; left: 0;
+    height: 100vh;
+    z-index: 50;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+  .sidebar-desktop.open {
+    transform: translateX(0);
+  }
+}
+
+/* ── Main content offset on mobile ──────────────────────── */
+@media (max-width: 768px) {
+  .main-content {
+    padding: 80px 16px 32px !important;
+  }
+}
+@media (max-width: 480px) {
+  .main-content {
+    padding: 72px 12px 24px !important;
+  }
+}
+
+/* ── Prediction studio: stack on mobile ─────────────────── */
+.predict-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .predict-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Prediction form inner 2-col ────────────────────────── */
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 480px) {
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}

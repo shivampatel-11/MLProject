@@ -102,7 +102,7 @@ export default function ModelInsights() {
         <ParamCard icon={Info}     label="Min Leaf"        value={model_params.min_samples_leaf} accent="#EF4444" />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 20, marginBottom: 20 }}>
+      <div className="grid-insight" style={{ marginBottom: 20 }}>
         {/* Feature importance chart */}
         <div className="card" style={{ padding: 24 }}>
           <h3 style={{ margin: '0 0 20px', fontSize: '0.95rem', fontWeight: 700, color: '#F1F5F9' }}>

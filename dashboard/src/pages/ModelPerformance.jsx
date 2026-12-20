@@ -130,7 +130,7 @@ export default function ModelPerformance() {
       </div>
 
       {/* Train vs Test */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20, marginBottom: 20 }}>
+      <div className="grid-2" style={{ marginBottom: 20 }}>
         <div className="card" style={{ padding: 24 }}>
           <h3 style={{ margin: '0 0 20px', fontSize: '0.95rem', fontWeight: 700, color: '#F1F5F9' }}>
             Train vs Test Metrics

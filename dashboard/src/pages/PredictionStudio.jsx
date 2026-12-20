@@ -101,14 +101,14 @@ export default function PredictionStudio() {
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, alignItems: 'start' }}>
+      <div className="predict-grid">
         {/* Input form */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {/* Demographics */}
           <div className="card" style={{ padding: 24 }}>
             <h3 style={{ margin: '0 0 20px', fontSize: '0.9rem', fontWeight: 700, color: '#3B82F6',
                          textTransform: 'uppercase', letterSpacing: '0.08em' }}>Demographics</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <div className="form-grid-2">
               <SliderField label="Age" min={13} max={35} value={form.age} onChange={set('age')} />
               <SelectField label="Gender" options={GENDERS} value={form.gender} onChange={set('gender')} />
               <div style={{ gridColumn: '1/-1' }}>
@@ -121,7 +121,7 @@ export default function PredictionStudio() {
           <div className="card" style={{ padding: 24 }}>
             <h3 style={{ margin: '0 0 20px', fontSize: '0.9rem', fontWeight: 700, color: '#8B5CF6',
                          textTransform: 'uppercase', letterSpacing: '0.08em' }}>Social Media Usage</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <div className="form-grid-2">
               <SelectField label="Primary Platform" options={PLATFORMS} value={form.platform} onChange={set('platform')} />
               <SelectField label="Device Type" options={DEVICES} value={form.device} onChange={set('device')} />
               <SliderField label="Daily Usage (hrs)" min={0} max={15} step={0.5} value={form.daily_usage} onChange={set('daily_usage')} />
@@ -148,7 +148,7 @@ export default function PredictionStudio() {
           <div className="card" style={{ padding: 24 }}>
             <h3 style={{ margin: '0 0 20px', fontSize: '0.9rem', fontWeight: 700, color: '#06B6D4',
                          textTransform: 'uppercase', letterSpacing: '0.08em' }}>Health & Academics</h3>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <div className="form-grid-2">
               <SliderField label="Sleep Duration (hrs)" min={3} max={10} step={0.5} value={form.sleep_duration} onChange={set('sleep_duration')} />
               <SliderField label="Sleep Quality (1–5)" min={1} max={5} value={form.sleep_quality} onChange={set('sleep_quality')} />
               <SliderField label="Perceived Stress (0–40)" min={0} max={40} step={0.5} value={form.stress_score} onChange={set('stress_score')} />
