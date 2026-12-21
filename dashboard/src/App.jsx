@@ -13,11 +13,12 @@ export default function App() {
       <Sidebar />
       <main className="main-content" style={{ flex: 1, padding: '32px 36px', minWidth: 0, overflowY: 'auto' }}>
         <Routes>
-          <Route path="/"            element={<Overview />}         />
+          <Route path="/"            element={<PredictionStudio />} />
+          <Route path="/predict"     element={<PredictionStudio />} />
           <Route path="/dataset"     element={<DatasetExplorer />}  />
           <Route path="/performance" element={<ModelPerformance />} />
-          <Route path="/predict"     element={<PredictionStudio />} />
           <Route path="/insights"    element={<ModelInsights />}    />
+          <Route path="/overview"    element={<Overview />}         />
         </Routes>
       </main>
     </div>

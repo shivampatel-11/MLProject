@@ -7,11 +7,11 @@ import {
 } from 'lucide-react'
 
 const NAV = [
-  { to: '/',            icon: LayoutDashboard, label: 'Overview'          },
+  { to: '/',            icon: Zap,             label: 'Prediction Studio' },
   { to: '/dataset',     icon: Database,        label: 'Dataset Explorer'  },
   { to: '/performance', icon: BarChart3,       label: 'Model Performance' },
-  { to: '/predict',     icon: Zap,             label: 'Prediction Studio' },
   { to: '/insights',    icon: Lightbulb,       label: 'Model Insights'    },
+  { to: '/overview',    icon: LayoutDashboard, label: 'Overview'          },
 ]
 
 export default function Sidebar() {
