@@ -1,67 +1,129 @@
 // src/components/Sidebar.jsx
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { NavLink } from 'react-router-dom'
 import {
   LayoutDashboard, Database, BarChart3,
-  Zap, Lightbulb, Activity, Menu, X,
+  Zap, Lightbulb, Menu, X,
 } from 'lucide-react'
 
 const NAV = [
-  { to: '/',            icon: Zap,             label: 'Prediction Studio' },
-  { to: '/dataset',     icon: Database,        label: 'Dataset Explorer'  },
-  { to: '/performance', icon: BarChart3,       label: 'Model Performance' },
-  { to: '/insights',    icon: Lightbulb,       label: 'Model Insights'    },
+  { to: '/',            icon: Zap,             label: 'Prediction studio' },
+  { to: '/dataset',     icon: Database,        label: 'Dataset explorer'  },
+  { to: '/performance', icon: BarChart3,       label: 'Model performance' },
+  { to: '/insights',    icon: Lightbulb,       label: 'Model insights'    },
   { to: '/overview',    icon: LayoutDashboard, label: 'Overview'          },
 ]
 
+function ThemeDot() {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        width: 14,
+        height: 14,
+        borderRadius: '999px',
+        border: '1.5px solid currentColor',
+        background: 'linear-gradient(90deg, currentColor 50%, transparent 50%)',
+        display: 'inline-block',
+        flexShrink: 0,
+      }}
+    />
+  )
+}
+
+function BrandMark() {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+      <span
+        aria-hidden="true"
+        style={{
+          width: 9,
+          height: 9,
+          borderRadius: '999px',
+          background: 'var(--brand)',
+          display: 'inline-block',
+          flexShrink: 0,
+        }}
+      />
+      <span style={{
+        fontFamily: 'var(--font-brand)',
+        fontSize: '1.05rem',
+        fontWeight: 600,
+        letterSpacing: '-0.02em',
+        color: 'var(--foreground)',
+      }}>
+        SocialML
+      </span>
+    </div>
+  )
+}
+
 export default function Sidebar() {
   const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    const saved = localStorage.getItem('socialml-theme')
+    if (saved === 'light') {
+      document.documentElement.classList.remove('dark')
+    } else {
+      document.documentElement.classList.add('dark')
+    }
+  }, [])
+
+  const toggleTheme = () => {
+    const isDark = document.documentElement.classList.toggle('dark')
+    localStorage.setItem('socialml-theme', isDark ? 'dark' : 'light')
+  }
 
   return (
     <>
       {/* Mobile topbar */}
       <div className="mobile-topbar">
-        <button className="hamburger" style={{ position: 'static' }} onClick={() => setOpen(true)}>
-          <Menu size={20} />
+        <button
+          className="hamburger"
+          onClick={() => setOpen(true)}
+          aria-label="Open navigation menu"
+        >
+          <Menu size={18} />
         </button>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={{
-            width: 28, height: 28, borderRadius: 7,
-            background: 'linear-gradient(135deg,#3B82F6,#8B5CF6)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <Activity size={14} color="white" />
-          </div>
-          <span style={{ fontWeight: 700, color: '#F1F5F9', fontSize: '0.95rem' }}>SocialML</span>
-        </div>
+        <BrandMark />
+        <button
+          onClick={toggleTheme}
+          aria-label="Toggle theme"
+          style={{
+            marginLeft: 'auto',
+            background: 'transparent',
+            border: '1px solid var(--card-edge)',
+            color: 'var(--foreground)',
+            borderRadius: 8,
+            width: 34,
+            height: 34,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+          }}
+        >
+          <ThemeDot />
+        </button>
       </div>
 
-      {/* Dark overlay */}
-      <div className={`mobile-overlay${open ? ' open' : ''}`} onClick={() => setOpen(false)} />
+      {/* Dark overlay on mobile */}
+      <div
+        className={`mobile-overlay${open ? ' open' : ''}`}
+        onClick={() => setOpen(false)}
+      />
 
-      {/* Sidebar — always rendered, slides in/out on mobile */}
-      <aside className={`sidebar-desktop${open ? ' open' : ''}`} style={{
-        width: 240, flexShrink: 0,
-        background: '#0d1424',
-        borderRight: '1px solid #1e2d4a',
-        display: 'flex', flexDirection: 'column',
-        position: 'sticky', top: 0, alignSelf: 'flex-start',
-        minHeight: '100vh',
-      }}>
-        {/* Logo */}
-        <div style={{ padding: '24px 20px 20px', borderBottom: '1px solid #1e2d4a' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{
-              width: 36, height: 36, borderRadius: 10,
-              background: 'linear-gradient(135deg,#3B82F6,#8B5CF6)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              flexShrink: 0,
-            }}>
-              <Activity size={18} color="white" />
-            </div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#F1F5F9' }}>SocialML</div>
-              <div style={{ fontSize: '0.68rem', color: '#64748B', marginTop: 1 }}>AI Dashboard</div>
+      {/* Sidebar */}
+      <aside className={`sidebar-desktop${open ? ' open' : ''}`}>
+        {/* Brand */}
+        <div style={{ padding: '24px 20px 20px', borderBottom: '1px solid var(--border)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <div>
+              <BrandMark />
+              <div style={{ fontSize: '0.72rem', color: 'var(--muted-foreground)', marginTop: 4 }}>
+                Social media impact ML
+              </div>
             </div>
             <button
               className="sidebar-close-btn"
@@ -73,16 +135,23 @@ export default function Sidebar() {
           </div>
         </div>
 
-        {/* Nav */}
-        <nav style={{ padding: '12px 10px', flex: 1 }}>
-          <div style={{ fontSize: '0.68rem', fontWeight: 600, color: '#64748B',
-                        letterSpacing: '0.08em', textTransform: 'uppercase',
-                        padding: '8px 8px 6px' }}>Navigation</div>
+        {/* Navigation */}
+        <nav style={{ padding: '16px 12px', flex: 1 }}>
+          <div style={{
+            fontSize: '0.72rem',
+            fontWeight: 500,
+            color: 'var(--muted-foreground)',
+            padding: '0 10px 8px',
+          }}>
+            Workspace
+          </div>
           {NAV.map(({ to, icon: Icon, label }) => (
             <NavLink
-              key={to} to={to} end={to === '/'}
+              key={to}
+              to={to}
+              end={to === '/'}
               className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
-              style={{ marginBottom: 2 }}
+              style={{ marginBottom: 4 }}
               onClick={() => setOpen(false)}
             >
               <Icon size={16} />
@@ -92,9 +161,47 @@ export default function Sidebar() {
         </nav>
 
         {/* Footer */}
-        <div style={{ padding: '16px 20px', borderTop: '1px solid #1e2d4a' }}>
-          <div style={{ fontSize: '0.72rem', color: '#64748B' }}>Gradient Boosting Classifier</div>
-          <div style={{ fontSize: '0.68rem', color: '#3B82F6', marginTop: 2 }}>Test Accuracy: 98.0%</div>
+        <div style={{
+          padding: '16px 20px',
+          borderTop: '1px solid var(--border)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 12,
+        }}>
+          <button
+            onClick={toggleTheme}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              width: '100%',
+              background: 'transparent',
+              border: '1px solid var(--card-edge)',
+              color: 'var(--foreground)',
+              borderRadius: 8,
+              padding: '8px 12px',
+              fontSize: '0.8rem',
+              fontWeight: 500,
+              cursor: 'pointer',
+              transition: 'border-color 180ms ease',
+            }}
+          >
+            <ThemeDot />
+            <span>Toggle theme</span>
+          </button>
+          <div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--muted-foreground)' }}>
+              Gradient boosting classifier
+            </div>
+            <div style={{
+              fontSize: '0.72rem',
+              fontFamily: 'var(--font-mono)',
+              color: 'var(--highlight)',
+              marginTop: 2,
+            }}>
+              Test accuracy: 97.8%
+            </div>
+          </div>
         </div>
       </aside>
     </>

@@ -9,16 +9,24 @@ import {
 } from 'recharts'
 import { Target, Database, Layers, TrendingUp, Cpu, Shield } from 'lucide-react'
 
-const COLORS = { Beneficial: '#10B981', Neutral: '#F59E0B', Negative: '#EF4444' }
-const PIE_COLORS = ['#10B981', '#F59E0B', '#EF4444', '#3B82F6', '#8B5CF6', '#06B6D4', '#F97316']
+const CLASS_COLORS = {
+  Beneficial: 'var(--status-good)',
+  Neutral: 'var(--status-warn)',
+  Negative: 'var(--status-bad)',
+}
+const BAR_TONES = ['#e5e5e5', '#d4d4d4', '#a3a3a3', '#8a8a8a', '#737373', '#525252', '#404040']
 
 const TT = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null
   return (
-    <div style={{ background: '#1a2338', border: '1px solid #1e2d4a', borderRadius: 8, padding: '10px 14px' }}>
-      <div style={{ color: '#94A3B8', fontSize: '0.8rem', marginBottom: 4 }}>{label}</div>
+    <div className="card" style={{ padding: '10px 14px', background: 'var(--card)' }}>
+      {label && (
+        <div style={{ color: 'var(--muted-foreground)', fontSize: '0.76rem', marginBottom: 4 }}>
+          {label}
+        </div>
+      )}
       {payload.map(p => (
-        <div key={p.name} style={{ color: p.color, fontWeight: 600, fontSize: '0.9rem' }}>
+        <div key={p.name} style={{ color: 'var(--foreground)', fontFamily: 'var(--font-mono)', fontSize: '0.84rem', fontWeight: 600 }}>
           {p.name}: {p.value.toLocaleString()}
         </div>
       ))}
@@ -35,7 +43,7 @@ export default function Overview() {
   const { dataset, model } = data
 
   const targetData = Object.entries(dataset.target_distribution).map(([k, v]) => ({
-    name: k, value: v, fill: COLORS[k] || '#3B82F6',
+    name: k, value: v, fill: CLASS_COLORS[k] || 'var(--chart-1)',
   }))
   const platformData = Object.entries(dataset.platform_distribution)
     .sort((a, b) => b[1] - a[1])
@@ -44,51 +52,60 @@ export default function Overview() {
 
   return (
     <div>
-      <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontSize: '1.5rem', fontWeight: 800, margin: 0, color: '#F1F5F9' }}>
-          Overview Dashboard
+      <header style={{ marginBottom: 28 }}>
+        <h1 style={{
+          fontSize: 'clamp(1.65rem, 3vw, 2.2rem)',
+          fontWeight: 600,
+          letterSpacing: '-0.025em',
+          margin: 0,
+          color: 'var(--foreground)',
+        }}>
+          Overview
         </h1>
-        <p style={{ color: '#64748B', margin: '6px 0 0', fontSize: '0.9rem' }}>
-          Social Media Impact — dataset & model at a glance
+        <p style={{ color: 'var(--muted-foreground)', margin: '8px 0 0', fontSize: '0.95rem' }}>
+          Dataset health and{' '}
+          <span className="highlight">model performance</span>{' '}
+          summary at a glance.
         </p>
-      </div>
+      </header>
 
       {/* KPI row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: 16, marginBottom: 24 }}>
-        <StatCard label="Test Accuracy"      value={`${(model.test_accuracy * 100).toFixed(1)}%`}  accent="#10B981" icon={Target}    sub="Gradient Boosting" />
-        <StatCard label="Macro ROC-AUC"      value={model.macro_roc_auc}                            accent="#3B82F6" icon={TrendingUp} sub="One-vs-Rest" />
-        <StatCard label="Total Samples"      value={dataset.total_rows.toLocaleString()}             accent="#8B5CF6" icon={Database}  sub={`${model.train_samples} train / ${model.test_samples} test`} />
-        <StatCard label="Features Selected"  value={model.n_features_selected}                       accent="#06B6D4" icon={Layers}    sub={`from ${dataset.total_features}`} />
-        <StatCard label="Weighted F1"        value={model.weighted_f1}                               accent="#F59E0B" icon={Cpu}       sub="Test set" />
-        <StatCard label="Overfit Gap"        value={`${(model.overfitting_gap * 100).toFixed(2)}%`}  accent="#10B981" icon={Shield}    sub="< 3% — healthy" />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(195px,1fr))', gap: 14, marginBottom: 20 }}>
+        <StatCard label="Test accuracy"     value={`${(model.test_accuracy * 100).toFixed(1)}%`} icon={Target}     sub="Gradient boosting" />
+        <StatCard label="Macro ROC-AUC"     value={model.macro_roc_auc}                          icon={TrendingUp} sub="One-vs-rest" />
+        <StatCard label="Total samples"     value={dataset.total_rows.toLocaleString()}          icon={Database}   sub={`${model.train_samples} train / ${model.test_samples} test`} />
+        <StatCard label="Features selected" value={model.n_features_selected}                    icon={Layers}     sub={`from ${dataset.total_features}`} />
+        <StatCard label="Weighted F1"       value={model.weighted_f1}                            icon={Cpu}        sub="Held-out test set" />
+        <StatCard label="Overfit gap"       value={`${(model.overfitting_gap * 100).toFixed(2)}%`} icon={Shield}   sub="Below 3% threshold" />
       </div>
 
       {/* Charts row 1 */}
       <div className="grid-2" style={{ marginBottom: 20 }}>
-        {/* Target distribution */}
         <div className="card" style={{ padding: 24 }}>
-          <h3 style={{ margin: '0 0 20px', fontSize: '0.95rem', fontWeight: 700, color: '#F1F5F9' }}>
-            Target Class Distribution
-          </h3>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-            <ResponsiveContainer width="50%" height={180}>
-              <PieChart>
-                <Pie data={targetData} dataKey="value" cx="50%" cy="50%" outerRadius={70} paddingAngle={3}>
-                  {targetData.map((e, i) => <Cell key={i} fill={e.fill} />)}
-                </Pie>
-                <Tooltip formatter={(v) => v.toLocaleString()} contentStyle={{ background: '#1a2338', border: '1px solid #1e2d4a', borderRadius: 8 }} />
-              </PieChart>
-            </ResponsiveContainer>
-            <div style={{ flex: 1 }}>
+          <h2 style={{ margin: '0 0 18px', fontSize: '0.95rem', fontFamily: 'var(--font-display)', fontWeight: 600, color: 'var(--foreground)' }}>
+            Target class distribution
+          </h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
+            <div style={{ width: '100%', maxWidth: 190, height: 180, margin: '0 auto' }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={targetData} dataKey="value" cx="50%" cy="50%" innerRadius={44} outerRadius={72} paddingAngle={2} stroke="none">
+                    {targetData.map((e, i) => <Cell key={i} fill={e.fill} />)}
+                  </Pie>
+                  <Tooltip content={<TT />} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div style={{ flex: 1, minWidth: 180 }}>
               {targetData.map(({ name, value, fill }) => (
-                <div key={name} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                <div key={name} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <div style={{ width: 10, height: 10, borderRadius: 2, background: fill }} />
-                    <span style={{ fontSize: '0.85rem', color: '#94A3B8' }}>{name}</span>
+                    <span style={{ width: 8, height: 8, borderRadius: 2, background: fill, display: 'inline-block' }} />
+                    <span style={{ fontSize: '0.85rem', color: 'var(--muted-foreground)' }}>{name}</span>
                   </div>
-                  <div>
-                    <span style={{ fontWeight: 700, color: '#F1F5F9', fontSize: '0.9rem' }}>{value.toLocaleString()}</span>
-                    <span style={{ color: '#64748B', fontSize: '0.78rem', marginLeft: 4 }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.85rem' }}>
+                    <span style={{ fontWeight: 600, color: 'var(--foreground)' }}>{value.toLocaleString()}</span>
+                    <span style={{ color: 'var(--muted-foreground)', fontSize: '0.76rem', marginLeft: 6 }}>
                       ({((value / dataset.total_rows) * 100).toFixed(1)}%)
                     </span>
                   </div>
@@ -98,18 +115,17 @@ export default function Overview() {
           </div>
         </div>
 
-        {/* Platform distribution */}
         <div className="card" style={{ padding: 24 }}>
-          <h3 style={{ margin: '0 0 20px', fontSize: '0.95rem', fontWeight: 700, color: '#F1F5F9' }}>
-            Platform Usage
-          </h3>
-          <ResponsiveContainer width="100%" height={180}>
-            <BarChart data={platformData} layout="vertical" margin={{ left: 10, right: 20 }}>
-              <XAxis type="number" tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis type="category" dataKey="name" tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} width={80} />
+          <h2 style={{ margin: '0 0 18px', fontSize: '0.95rem', fontFamily: 'var(--font-display)', fontWeight: 600, color: 'var(--foreground)' }}>
+            Platform usage
+          </h2>
+          <ResponsiveContainer width="100%" height={190}>
+            <BarChart data={platformData} layout="vertical" margin={{ left: 10, right: 16 }}>
+              <XAxis type="number" tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis type="category" dataKey="name" tick={{ fill: 'var(--foreground)', fontSize: 11 }} axisLine={false} tickLine={false} width={84} />
               <Tooltip content={<TT />} />
               <Bar dataKey="value" radius={[0, 4, 4, 0]}>
-                {platformData.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
+                {platformData.map((_, i) => <Cell key={i} fill={BAR_TONES[i % BAR_TONES.length]} />)}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
@@ -118,43 +134,40 @@ export default function Overview() {
 
       {/* Charts row 2 */}
       <div className="grid-2">
-        {/* Age distribution */}
         <div className="card" style={{ padding: 24 }}>
-          <h3 style={{ margin: '0 0 20px', fontSize: '0.95rem', fontWeight: 700, color: '#F1F5F9' }}>
-            Age Distribution
-          </h3>
-          <ResponsiveContainer width="100%" height={160}>
+          <h2 style={{ margin: '0 0 18px', fontSize: '0.95rem', fontFamily: 'var(--font-display)', fontWeight: 600, color: 'var(--foreground)' }}>
+            Age distribution
+          </h2>
+          <ResponsiveContainer width="100%" height={170}>
             <BarChart data={ageData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e2d4a" />
-              <XAxis dataKey="name" tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} />
-              <YAxis tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--grid-line)" />
+              <XAxis dataKey="name" tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fill: 'var(--muted-foreground)', fontSize: 11 }} axisLine={false} tickLine={false} />
               <Tooltip content={<TT />} />
-              <Bar dataKey="value" fill="#3B82F6" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="value" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
-        {/* Model metrics */}
         <div className="card" style={{ padding: 24 }}>
-          <h3 style={{ margin: '0 0 20px', fontSize: '0.95rem', fontWeight: 700, color: '#F1F5F9' }}>
-            Model Performance Summary
-          </h3>
+          <h2 style={{ margin: '0 0 18px', fontSize: '0.95rem', fontFamily: 'var(--font-display)', fontWeight: 600, color: 'var(--foreground)' }}>
+            Test metric summary
+          </h2>
           {[
             { label: 'Accuracy',  test: model.test_accuracy      },
             { label: 'Precision', test: model.weighted_precision },
             { label: 'Recall',    test: model.weighted_recall    },
-            { label: 'F1 Score',  test: model.weighted_f1        },
+            { label: 'F1 score',  test: model.weighted_f1        },
           ].map(({ label, test }) => (
             <div key={label} style={{ marginBottom: 14 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                <span style={{ fontSize: '0.82rem', color: '#94A3B8' }}>{label}</span>
-                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#10B981' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
+                <span style={{ fontSize: '0.82rem', color: 'var(--muted-foreground)' }}>{label}</span>
+                <span style={{ fontSize: '0.82rem', fontWeight: 600, fontFamily: 'var(--font-mono)', color: 'var(--foreground)' }}>
                   {(test * 100).toFixed(2)}%
                 </span>
               </div>
-              <div style={{ background: '#1e2d4a', borderRadius: 4, height: 6 }}>
-                <div style={{ width: `${test * 100}%`, height: '100%', borderRadius: 4,
-                              background: 'linear-gradient(90deg,#3B82F6,#10B981)' }} />
+              <div style={{ background: 'var(--surface-subtle)', border: '1px solid var(--border)', borderRadius: 4, height: 6 }}>
+                <div style={{ width: `${test * 100}%`, height: '100%', borderRadius: 3, background: 'var(--highlight)' }} />
               </div>
             </div>
           ))}

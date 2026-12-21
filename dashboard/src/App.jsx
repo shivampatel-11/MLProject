@@ -11,15 +11,17 @@ export default function App() {
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
       <Sidebar />
-      <main className="main-content" style={{ flex: 1, padding: '32px 36px', minWidth: 0, overflowY: 'auto' }}>
-        <Routes>
-          <Route path="/"            element={<PredictionStudio />} />
-          <Route path="/predict"     element={<PredictionStudio />} />
-          <Route path="/dataset"     element={<DatasetExplorer />}  />
-          <Route path="/performance" element={<ModelPerformance />} />
-          <Route path="/insights"    element={<ModelInsights />}    />
-          <Route path="/overview"    element={<Overview />}         />
-        </Routes>
+      <main className="main-content">
+        <div className="page-wrap">
+          <Routes>
+            <Route path="/"            element={<PredictionStudio />} />
+            <Route path="/predict"     element={<PredictionStudio />} />
+            <Route path="/dataset"     element={<DatasetExplorer />}  />
+            <Route path="/performance" element={<ModelPerformance />} />
+            <Route path="/insights"    element={<ModelInsights />}    />
+            <Route path="/overview"    element={<Overview />}         />
+          </Routes>
+        </div>
       </main>
     </div>
   )
