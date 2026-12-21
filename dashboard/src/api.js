@@ -1,5 +1,8 @@
 // src/api.js  — all backend calls go through here
-const BASE = 'https://mlproject-vzn4.onrender.com/api'
+const BASE =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? '/api' : 'https://mlproject-vzn4.onrender.com/api')
+
 async function req(path, opts = {}) {
   const res = await fetch(BASE + path, opts)
   if (!res.ok) throw new Error(`API ${path} → ${res.status}`)

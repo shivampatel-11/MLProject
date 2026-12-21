@@ -6,6 +6,7 @@ Target: Overall_Impact  (Beneficial / Neutral / Detrimental)
 import warnings
 warnings.filterwarnings("ignore")
 
+import os
 import pandas as pd
 import numpy as np
 import matplotlib
@@ -36,7 +37,8 @@ from sklearn.metrics import (
 # ─────────────────────────────────────────────
 # 1. LOAD DATA
 # ─────────────────────────────────────────────
-DATA_PATH = r"c:\Users\Shivam\Downloads\Social_media_impact_on_life.csv"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_PATH = os.path.join(BASE_DIR, "Social_media_impact_on_life.csv")
 df = pd.read_csv(DATA_PATH)
 
 print("=" * 60)
@@ -60,13 +62,13 @@ df["Late_Night_Usage"] = df["Late_Night_Usage"].map({"true": 1, "false": 0})
 # Fill numeric NaN with median  (BEFORE encoding so only original num cols)
 num_cols = df.select_dtypes(include=[np.number]).columns.tolist()
 for col in num_cols:
-    df[col].fillna(df[col].median(), inplace=True)
+    df[col] = df[col].fillna(df[col].median())
 
 # Fill categorical NaN with mode
-cat_cols = df.select_dtypes(include=["object"]).columns.tolist()
+cat_cols = df.select_dtypes(include=["object", "string"]).columns.tolist()
 cat_cols = [c for c in cat_cols if c != "Overall_Impact"]
 for col in cat_cols:
-    df[col].fillna(df[col].mode()[0], inplace=True)
+    df[col] = df[col].fillna(df[col].mode()[0])
 
 print(f"\nMissing values after first fill:\n{df.isnull().sum().sum()} total")
 
@@ -100,7 +102,7 @@ df[target_col] = le_target.fit_transform(df[target_col])
 
 print(f"\nTarget classes: {list(le_target.classes_)}")
 # Fill any remaining NaN (e.g. from get_dummies bool columns) with 0
-df.fillna(0, inplace=True)
+df = df.fillna(0)
 print(f"\nMissing values after full encoding:\n{df.isnull().sum().sum()} total")
 
 print(f"\nFinal feature set ({len(df.columns)-1} features):\n{[c for c in df.columns if c != target_col]}")
@@ -213,7 +215,7 @@ disp.plot(ax=axes[1], colorbar=False, cmap="Blues")
 axes[1].set_title(f"Confusion Matrix — {best_name}")
 
 plt.tight_layout()
-plot_path = r"c:\Users\Shivam\OneDrive\Desktop\MLproject\ml_results.png"
+plot_path = os.path.join(BASE_DIR, "ml_results.png")
 plt.savefig(plot_path, dpi=150, bbox_inches="tight")
 print(f"\nPlot saved -> {plot_path}")
 
@@ -227,7 +229,7 @@ if hasattr(best_model, "feature_importances_"):
     ax2.set_title(f"Feature Importances — {best_name}", fontweight="bold")
     ax2.set_xlabel("Importance")
     plt.tight_layout()
-    fi_path = r"c:\Users\Shivam\OneDrive\Desktop\MLproject\feature_importance.png"
+    fi_path = os.path.join(BASE_DIR, "feature_importance.png")
     plt.savefig(fi_path, dpi=150, bbox_inches="tight")
     print(f"Feature importance plot saved -> {fi_path}")
 

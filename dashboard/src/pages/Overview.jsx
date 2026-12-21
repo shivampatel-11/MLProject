@@ -5,7 +5,7 @@ import StatCard from '../components/StatCard'
 import { LoadingState, ErrorState } from '../components/LoadingState'
 import {
   BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis,
-  CartesianGrid, Tooltip, Legend, ResponsiveContainer,
+  CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts'
 import { Target, Database, Layers, TrendingUp, Cpu, Shield } from 'lucide-react'
 
@@ -140,10 +140,10 @@ export default function Overview() {
             Model Performance Summary
           </h3>
           {[
-            { label: 'Accuracy',  train: model.train_accuracy,  test: model.test_accuracy  },
-            { label: 'Precision', train: model.weighted_precision, test: model.weighted_precision },
-            { label: 'Recall',    train: model.weighted_recall,    test: model.weighted_recall    },
-            { label: 'F1 Score',  train: model.weighted_f1,        test: model.weighted_f1        },
+            { label: 'Accuracy',  test: model.test_accuracy      },
+            { label: 'Precision', test: model.weighted_precision },
+            { label: 'Recall',    test: model.weighted_recall    },
+            { label: 'F1 Score',  test: model.weighted_f1        },
           ].map(({ label, test }) => (
             <div key={label} style={{ marginBottom: 14 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>

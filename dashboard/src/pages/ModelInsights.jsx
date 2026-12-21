@@ -3,7 +3,7 @@ import { useFetch } from '../hooks/useFetch'
 import { api } from '../api'
 import { LoadingState, ErrorState } from '../components/LoadingState'
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid,
+  BarChart, Bar, XAxis, YAxis,
   Tooltip, ResponsiveContainer, Cell,
 } from 'recharts'
 import { Download, Info, Cpu, Layers, TrendingUp, Zap } from 'lucide-react'
@@ -77,6 +77,10 @@ export default function ModelInsights() {
   const chartData = [...top15].reverse()
 
   const topFeature = feature_importances[0]
+  const topFourSummary = feature_importances
+    .slice(0, 4)
+    .map(f => `${f.feature.replace(/_/g, ' ')} (${(f.importance * 100).toFixed(1)}%)`)
+    .join(', ')
 
   return (
     <div>
@@ -194,7 +198,7 @@ export default function ModelInsights() {
             { title: 'Overfitting Control', color: '#10B981',
               body: 'Regularisation applied via reduced learning rate (0.08), row subsampling (85%), minimum leaf size (10 samples) and reduced estimators (150). Train-test gap is only 2.0% — well below the 3% overfitting threshold.' },
             { title: 'Key Predictors', color: '#8B5CF6',
-              body: `The model is dominated by Perceived Stress Score (~59% importance) and Mental Health Index (~28%). GPA and Daily Usage Hours contribute ~9% and ~3%. Platform, device and demographic features have minimal standalone impact.` },
+              body: `The model is driven primarily by ${topFourSummary}. Platform, device and demographic features have minimal standalone impact.` },
             { title: 'Preprocessing Pipeline', color: '#F59E0B',
               body: 'Missing values filled with median/mode. Ordinal features (Academic Level, Social Comparison Frequency) encoded with meaningful order. Nominal features one-hot encoded. Top 15 features selected using ANOVA F-score on training set only (no data leakage).' },
           ].map(({ title, color, body }) => (

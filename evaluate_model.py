@@ -13,6 +13,7 @@ Deep evaluation of the Gradient Boosting classifier:
 import warnings
 warnings.filterwarnings("ignore")
 
+import os
 import pandas as pd
 import numpy as np
 import matplotlib
@@ -34,12 +35,12 @@ from sklearn.metrics import (
     roc_auc_score, roc_curve, auc,
 )
 
-OUT = r"c:\Users\Shivam\OneDrive\Desktop\MLproject"
+OUT = os.path.dirname(os.path.abspath(__file__))
 
 # ─────────────────────────────────────────────
 # STEP 1 — Reproduce preprocessing (same as ml_pipeline.py)
 # ─────────────────────────────────────────────
-DATA_PATH = r"c:\Users\Shivam\Downloads\Social_media_impact_on_life.csv"
+DATA_PATH = os.path.join(OUT, "Social_media_impact_on_life.csv")
 df = pd.read_csv(DATA_PATH)
 
 df.drop(columns=["Student_ID"], inplace=True)
@@ -47,9 +48,9 @@ df["Late_Night_Usage"] = df["Late_Night_Usage"].astype(str).str.strip().str.lowe
 df["Late_Night_Usage"] = df["Late_Night_Usage"].map({"true": 1, "false": 0})
 
 for col in df.select_dtypes(include=[np.number]).columns:
-    df[col].fillna(df[col].median(), inplace=True)
-for col in [c for c in df.select_dtypes(include="object").columns if c != "Overall_Impact"]:
-    df[col].fillna(df[col].mode()[0], inplace=True)
+    df[col] = df[col].fillna(df[col].median())
+for col in [c for c in df.select_dtypes(include=["object", "string"]).columns if c != "Overall_Impact"]:
+    df[col] = df[col].fillna(df[col].mode()[0])
 
 df["Social_Comparison_Frequency"] = df["Social_Comparison_Frequency"].map(
     {"Never": 0, "Rarely": 1, "Sometimes": 2, "Frequently": 3, "Always": 4}
@@ -62,7 +63,7 @@ df = pd.get_dummies(df, columns=["Gender", "Primary_Platform", "Device_Type"], d
 target_col = "Overall_Impact"
 le = LabelEncoder()
 df[target_col] = le.fit_transform(df[target_col])
-df.fillna(0, inplace=True)
+df = df.fillna(0)
 
 X = df.drop(columns=[target_col])
 y = df[target_col]

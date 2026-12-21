@@ -108,7 +108,7 @@ PLATFORMS   = ["Instagram", "TikTok", "YouTube", "Snapchat", "LinkedIn", "Reddit
 DEVICES     = ["Smartphone", "Laptop/PC", "Tablet"]
 GENDERS     = ["Female", "Male", "Non-Binary", "Prefer not to say"]
 SCF_OPTIONS = ["Never", "Rarely", "Sometimes", "Frequently", "Always"]
-AL_OPTIONS  = ["High School", "Undergraduate", "Graduate", "Postgraduate"]
+AL_OPTIONS  = ["High School", "Undergraduate", "Postgraduate"]
 
 SCF_MAP = {"Never": 0, "Rarely": 1, "Sometimes": 2, "Frequently": 3, "Always": 4}
 AL_MAP  = {"High School": 0, "Undergraduate": 1, "Graduate": 2, "Postgraduate": 3}

@@ -1,13 +1,13 @@
 // src/pages/PredictionStudio.jsx
 import { useState } from 'react'
 import { api } from '../api'
-import { Zap, ChevronDown } from 'lucide-react'
+import { Zap } from 'lucide-react'
 
 const PLATFORMS   = ['Instagram','TikTok','YouTube','Snapchat','LinkedIn','Reddit','X (Twitter)']
 const DEVICES     = ['Smartphone','Laptop/PC','Tablet']
 const GENDERS     = ['Female','Male','Non-Binary','Prefer not to say']
 const SCF_OPTIONS = ['Never','Rarely','Sometimes','Frequently','Always']
-const AL_OPTIONS  = ['High School','Undergraduate','Graduate','Postgraduate']
+const AL_OPTIONS  = ['High School','Undergraduate','Postgraduate']
 
 const CLASS_META = {
   Beneficial: { color: '#10B981', bg: 'rgba(16,185,129,0.1)', border: 'rgba(16,185,129,0.3)', emoji: '✅', desc: 'Social media is having a positive effect on academic and personal life.' },

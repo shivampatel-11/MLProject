@@ -224,6 +224,19 @@ select.input-field option { background: #141B2D; }
   .mobile-topbar  { display: flex; }
 }
 
+/* ── Sidebar close button (mobile only) ─────────────────── */
+.sidebar-close-btn {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #64748B;
+  padding: 4px;
+}
+@media (max-width: 768px) {
+  .sidebar-close-btn { display: flex; }
+}
+
 /* ── Sidebar responsive ──────────────────────────────────── */
 .sidebar-desktop {
   /* shown on desktop */

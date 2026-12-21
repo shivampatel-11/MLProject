@@ -5,8 +5,8 @@ import { api } from '../api'
 import { LoadingState, ErrorState } from '../components/LoadingState'
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react'
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, Cell,
+  BarChart, Bar, XAxis, YAxis,
+  Tooltip, ResponsiveContainer,
 } from 'recharts'
 
 const TT = ({ active, payload, label }) => {

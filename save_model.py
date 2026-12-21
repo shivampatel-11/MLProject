@@ -23,8 +23,8 @@ from sklearn.preprocessing import LabelEncoder
 from sklearn.feature_selection import SelectKBest, f_classif
 from sklearn.ensemble import GradientBoostingClassifier
 
-OUT = r"c:\Users\Shivam\OneDrive\Desktop\MLproject"
-DATA_PATH = r"c:\Users\Shivam\Downloads\Social_media_impact_on_life.csv"
+OUT = os.path.dirname(os.path.abspath(__file__))
+DATA_PATH = os.path.join(OUT, "Social_media_impact_on_life.csv")
 
 # ── 1. Load ───────────────────────────────────────────────────────────────
 df = pd.read_csv(DATA_PATH)
@@ -36,9 +36,9 @@ df["Late_Night_Usage"] = df["Late_Night_Usage"].astype(str).str.strip().str.lowe
 df["Late_Night_Usage"] = df["Late_Night_Usage"].map({"true": 1, "false": 0})
 
 for col in df.select_dtypes(include=[np.number]).columns:
-    df[col].fillna(df[col].median(), inplace=True)
-for col in [c for c in df.select_dtypes(include="object").columns if c != "Overall_Impact"]:
-    df[col].fillna(df[col].mode()[0], inplace=True)
+    df[col] = df[col].fillna(df[col].median())
+for col in [c for c in df.select_dtypes(include=["object", "string"]).columns if c != "Overall_Impact"]:
+    df[col] = df[col].fillna(df[col].mode()[0])
 
 # ── 3. Encode ─────────────────────────────────────────────────────────────
 df["Social_Comparison_Frequency"] = df["Social_Comparison_Frequency"].map(
@@ -52,7 +52,7 @@ df = pd.get_dummies(df, columns=["Gender", "Primary_Platform", "Device_Type"], d
 target_col = "Overall_Impact"
 le = LabelEncoder()
 df[target_col] = le.fit_transform(df[target_col])
-df.fillna(0, inplace=True)
+df = df.fillna(0)
 
 X = df.drop(columns=[target_col])
 y = df[target_col]

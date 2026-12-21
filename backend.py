@@ -33,9 +33,10 @@ from sklearn.metrics import (
 # App + CORS
 # ─────────────────────────────────────────────────────────────
 app = FastAPI(title="Social Media Impact API", version="1.0")
+_cors_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -68,9 +69,9 @@ def preprocess(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
     df["Late_Night_Usage"] = df["Late_Night_Usage"].astype(str).str.strip().str.lower()
     df["Late_Night_Usage"] = df["Late_Night_Usage"].map({"true": 1, "false": 0})
     for col in df.select_dtypes(include=[np.number]).columns:
-        df[col].fillna(df[col].median(), inplace=True)
-    for col in [c for c in df.select_dtypes(include="object").columns if c != "Overall_Impact"]:
-        df[col].fillna(df[col].mode()[0], inplace=True)
+        df[col] = df[col].fillna(df[col].median())
+    for col in [c for c in df.select_dtypes(include=["object", "string"]).columns if c != "Overall_Impact"]:
+        df[col] = df[col].fillna(df[col].mode()[0])
     df["Social_Comparison_Frequency"] = df["Social_Comparison_Frequency"].map(SCF_MAP)
     df["Academic_Level"] = df["Academic_Level"].map(AL_MAP)
     df = pd.get_dummies(df, columns=["Gender", "Primary_Platform", "Device_Type"], drop_first=False)
@@ -78,7 +79,7 @@ def preprocess(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
     le_local = LabelEncoder()
     y = le_local.fit_transform(df[target_col])
     df.drop(columns=[target_col], inplace=True)
-    df.fillna(0, inplace=True)
+    df = df.fillna(0)
     return df, pd.Series(y)
 
 X_full, y_full = preprocess(raw_df.copy())
@@ -150,7 +151,7 @@ def dataset(
 ):
     df = raw_df.copy()
     if search:
-        mask = df.apply(lambda row: row.astype(str).str.contains(search, case=False).any(), axis=1)
+        mask = df.apply(lambda row: row.astype(str).str.contains(search, case=False, regex=False).any(), axis=1)
         df = df[mask]
     total = len(df)
     start = (page - 1) * page_size

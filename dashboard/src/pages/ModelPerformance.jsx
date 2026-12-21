@@ -4,7 +4,7 @@ import { api } from '../api'
 import { LoadingState, ErrorState } from '../components/LoadingState'
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid,
-  Tooltip, Legend, ResponsiveContainer, BarChart, Bar, Cell,
+  Tooltip, Legend, ResponsiveContainer, BarChart, Bar,
 } from 'recharts'
 
 const CLASS_COLORS = { Beneficial: '#10B981', Negative: '#EF4444', Neutral: '#F59E0B' }
@@ -93,18 +93,34 @@ export default function ModelPerformance() {
 
   const { classes, per_class_report, confusion_matrix, roc_curves, train_metrics, test_metrics } = data
 
-  // Build ROC chart data — sample every 10th point for performance
+  // Interpolate each class's ROC curve onto a shared numeric FPR grid
+  const interpolateTpr = (fprArr, tprArr, targetFpr) => {
+    if (!fprArr?.length || !tprArr?.length) return 0
+    if (targetFpr <= fprArr[0]) return tprArr[0]
+    for (let i = 1; i < fprArr.length; i++) {
+      if (fprArr[i] >= targetFpr) {
+        const x0 = fprArr[i - 1], x1 = fprArr[i]
+        const y0 = tprArr[i - 1], y1 = tprArr[i]
+        if (x1 === x0) return y1
+        return y0 + ((targetFpr - x0) / (x1 - x0)) * (y1 - y0)
+      }
+    }
+    return tprArr[tprArr.length - 1]
+  }
+
   const rocChartData = (() => {
-    const len = roc_curves[classes[0]]?.fpr?.length || 0
-    const step = Math.max(1, Math.floor(len / 60))
-    return roc_curves[classes[0]].fpr
-      .filter((_, i) => i % step === 0)
-      .map((_, idx) => {
-        const realIdx = idx * step
-        const pt = { fpr: roc_curves[classes[0]].fpr[realIdx].toFixed(3) }
-        classes.forEach(cls => { pt[cls] = roc_curves[cls].tpr[realIdx] })
-        return pt
+    const steps = 50
+    const points = []
+    for (let i = 0; i <= steps; i++) {
+      const fpr = Number((i / steps).toFixed(2))
+      const pt = { fpr }
+      classes.forEach(cls => {
+        const curve = roc_curves[cls]
+        pt[cls] = Number(interpolateTpr(curve?.fpr, curve?.tpr, fpr).toFixed(4))
       })
+      points.push(pt)
+    }
+    return points
   })()
 
   // Train vs test bar data
