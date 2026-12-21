@@ -2,7 +2,6 @@
 import { Routes, Route } from 'react-router-dom'
 import Sidebar from './components/Sidebar'
 import Overview from './pages/Overview'
-import DatasetExplorer from './pages/DatasetExplorer'
 import ModelPerformance from './pages/ModelPerformance'
 import PredictionStudio from './pages/PredictionStudio'
 import ModelInsights from './pages/ModelInsights'
@@ -16,7 +15,6 @@ export default function App() {
           <Routes>
             <Route path="/"            element={<PredictionStudio />} />
             <Route path="/predict"     element={<PredictionStudio />} />
-            <Route path="/dataset"     element={<DatasetExplorer />}  />
             <Route path="/performance" element={<ModelPerformance />} />
             <Route path="/insights"    element={<ModelInsights />}    />
             <Route path="/overview"    element={<Overview />}         />

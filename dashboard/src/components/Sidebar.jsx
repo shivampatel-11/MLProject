@@ -2,13 +2,12 @@
 import { useState, useEffect } from 'react'
 import { NavLink } from 'react-router-dom'
 import {
-  LayoutDashboard, Database, BarChart3,
+  LayoutDashboard, BarChart3,
   Zap, Lightbulb, Menu, X,
 } from 'lucide-react'
 
 const NAV = [
   { to: '/',            icon: Zap,             label: 'Prediction studio' },
-  { to: '/dataset',     icon: Database,        label: 'Dataset explorer'  },
   { to: '/performance', icon: BarChart3,       label: 'Model performance' },
   { to: '/insights',    icon: Lightbulb,       label: 'Model insights'    },
   { to: '/overview',    icon: LayoutDashboard, label: 'Overview'          },
